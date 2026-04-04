@@ -25,3 +25,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Claude Code Clone (Expo Mobile App)
+- **Path**: `artifacts/claude-code-clone/`
+- **Preview**: `/`
+- **Description**: A full-featured Claude Code clone for mobile with cinematic dark theme
+- **AI**: Google Gemini API (free tier, user provides key in Settings)
+- **Features**:
+  - Full chat interface with real-time streaming responses
+  - Skills system (install from store, create custom, toggle on/off)
+  - Agents system (create custom agents with system prompts, model selection, skill attachment)
+  - Conversation history with search and grouping
+  - Settings with API key management, model selection, streaming toggle
+  - Code blocks with syntax-aware rendering, copy button
+  - Markdown rendering (headers, bold, italic, inline code, lists)
+  - Animated typing indicator
+  - Cinematic dark theme (amber/orange accent, dark backgrounds)
+- **Storage**: AsyncStorage for all persistence
+- **Models**: gemini-2.0-flash, gemini-2.0-flash-lite, gemini-1.5-pro, gemini-1.5-flash

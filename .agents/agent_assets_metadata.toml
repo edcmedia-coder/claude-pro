@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Dxn5X8d54dOAQB_Ks9J_1"
+uri = "file://artifacts/claude-code-clone/assets/images/icon.png"
+type = "image"
+title = "claude code app icon"
+
+[[generated]]
+id = "RXxh22DB55jG0JufuDrDF"
+uri = "file://artifacts/claude-code-clone/assets/images/splash.png"
+type = "image"
+title = "claude code splash screen"
