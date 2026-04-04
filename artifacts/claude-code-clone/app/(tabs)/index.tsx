@@ -3,6 +3,7 @@ import {
   FlatList,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -11,7 +12,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
 
 import { useApp, Message } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
@@ -22,6 +22,13 @@ import {
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
 import { TypingIndicator } from "@/components/TypingIndicator";
+
+const SUGGESTIONS = [
+  "Write a React hook for debouncing",
+  "Debug my Python async code",
+  "Review my TypeScript for issues",
+  "Explain monorepo architecture",
+];
 
 export default function ChatScreen() {
   const colors = useColors();
@@ -43,11 +50,13 @@ export default function ChatScreen() {
   const activeConversation = currentConversation || null;
   const messages = activeConversation?.messages || [];
 
+  const topPad = Math.max(insets.top, 8);
+  const tabBarHeight = Platform.OS === "web" ? 84 : 49 + Math.max(insets.bottom, 0);
+
   const getSystemPrompt = useCallback(() => {
     if (activeConversation?.systemPrompt) return activeConversation.systemPrompt;
     const agent = agents[0];
-    if (!agent) return undefined;
-    return agent.systemPrompt;
+    return agent?.systemPrompt;
   }, [activeConversation, agents]);
 
   const handleSend = useCallback(
@@ -73,10 +82,10 @@ export default function ChatScreen() {
         Date.now().toString() + "a" + Math.random().toString(36).substr(2, 9);
 
       try {
-        const historyMessages = [
-          ...conv.messages,
-          userMsg,
-        ].map((m) => ({ role: m.role, content: m.content }));
+        const historyMessages = [...conv.messages, userMsg].map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
 
         const geminiMessages = convertMessagesToGemini(historyMessages);
         const systemPrompt = getSystemPrompt();
@@ -103,9 +112,7 @@ export default function ChatScreen() {
                 isStreaming: true,
               });
             } else {
-              updateMessage(conv!.id, assistantMsgId, {
-                content: fullText,
-              });
+              updateMessage(conv!.id, assistantMsgId, { content: fullText });
             }
           },
         });
@@ -125,8 +132,7 @@ export default function ChatScreen() {
         }
       } catch (err: unknown) {
         setIsTyping(false);
-        const errMsg =
-          err instanceof Error ? err.message : "An error occurred";
+        const errMsg = err instanceof Error ? err.message : "An error occurred";
         addMessage(conv.id, {
           id: assistantMsgId,
           role: "assistant",
@@ -139,15 +145,7 @@ export default function ChatScreen() {
         setIsTyping(false);
       }
     },
-    [
-      activeConversation,
-      createConversation,
-      addMessage,
-      updateMessage,
-      settings,
-      getSystemPrompt,
-      agents,
-    ]
+    [activeConversation, createConversation, addMessage, updateMessage, settings, getSystemPrompt, agents]
   );
 
   const handleStop = () => {
@@ -156,104 +154,101 @@ export default function ChatScreen() {
     setIsTyping(false);
   };
 
-  const topPad =
-    Platform.OS === "web" ? 67 : insets.top;
-  const tabBarHeight = Platform.OS === "web" ? 84 : 49;
-
+  // Empty / new chat state
   if (!activeConversation || messages.length === 0) {
     return (
-      <View
+      <KeyboardAvoidingView
         style={[styles.container, { backgroundColor: colors.background }]}
+        behavior="padding"
+        keyboardVerticalOffset={0}
       >
+        {/* Fixed header */}
         <View
           style={[
-            styles.emptyHeader,
-            { paddingTop: topPad + 12, borderBottomColor: colors.border },
+            styles.header,
+            {
+              paddingTop: topPad + 4,
+              borderBottomColor: colors.border,
+              backgroundColor: colors.background,
+            },
           ]}
         >
-          <View style={styles.emptyHeaderInner}>
+          <View style={styles.headerLeft}>
             <View style={[styles.headerLogo, { backgroundColor: colors.primary }]}>
-              <Feather name="cpu" size={20} color={colors.primaryForeground} />
+              <Feather name="cpu" size={18} color={colors.primaryForeground} />
             </View>
-            <Text style={[styles.emptyHeaderTitle, { color: colors.foreground }]}>
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>
               Claude Code
             </Text>
           </View>
-          <Pressable
-            onPress={() => createConversation()}
-            style={styles.newChatBtn}
-          >
+          <Pressable onPress={() => createConversation()} style={styles.iconBtn}>
             <Feather name="edit-2" size={20} color={colors.mutedForeground} />
           </Pressable>
         </View>
 
-        <View style={styles.emptyState}>
-          <View style={[styles.emptyIcon, { backgroundColor: colors.surface }]}>
-            <Feather name="terminal" size={36} color={colors.primary} />
+        {/* Scrollable content area */}
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={[
+            styles.emptyContent,
+            { paddingBottom: tabBarHeight + 16 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.emptyTop}>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.surface }]}>
+              <Feather name="terminal" size={32} color={colors.primary} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+              What can I help you build?
+            </Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+              Ask about code, debug issues, or explore architectures
+            </Text>
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-            What can I help you build?
-          </Text>
-          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
-            Ask about code, get reviews, debug issues, or explore architectures
-          </Text>
 
           <View style={styles.suggestions}>
-            {[
-              "Write a React hook for debouncing",
-              "Debug my Python async code",
-              "Review my TypeScript for issues",
-              "Explain monorepo architecture",
-            ].map((suggestion) => (
+            {SUGGESTIONS.map((suggestion) => (
               <Pressable
                 key={suggestion}
                 onPress={() => handleSend(suggestion)}
                 style={({ pressed }) => [
                   styles.suggestion,
                   {
-                    backgroundColor: colors.surface,
+                    backgroundColor: colors.card,
                     borderColor: colors.border,
                     opacity: pressed ? 0.7 : 1,
                   },
                 ]}
               >
-                <Text
-                  style={[styles.suggestionText, { color: colors.foreground }]}
-                >
+                <Text style={[styles.suggestionText, { color: colors.foreground }]}>
                   {suggestion}
                 </Text>
-                <Feather
-                  name="arrow-right"
-                  size={14}
-                  color={colors.mutedForeground}
-                />
+                <Feather name="arrow-right" size={14} color={colors.mutedForeground} />
               </Pressable>
             ))}
           </View>
-        </View>
+        </ScrollView>
 
-        <KeyboardAvoidingView
-          behavior="padding"
-          keyboardVerticalOffset={0}
-          style={styles.inputContainer}
-        >
-          <ChatInput
-            onSend={handleSend}
-            isLoading={isLoading}
-            onStop={handleStop}
-          />
-        </KeyboardAvoidingView>
-      </View>
+        {/* Always-visible input pinned at bottom */}
+        <ChatInput
+          onSend={handleSend}
+          isLoading={isLoading}
+          onStop={handleStop}
+        />
+      </KeyboardAvoidingView>
     );
   }
 
+  // Active conversation state
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
           {
-            paddingTop: topPad + 8,
+            paddingTop: topPad + 4,
             borderBottomColor: colors.border,
             backgroundColor: colors.background,
           },
@@ -270,10 +265,7 @@ export default function ChatScreen() {
             {activeConversation.title}
           </Text>
         </View>
-        <Pressable
-          onPress={() => createConversation()}
-          style={styles.newChatBtn}
-        >
+        <Pressable onPress={() => createConversation()} style={styles.iconBtn}>
           <Feather name="edit-2" size={20} color={colors.mutedForeground} />
         </Pressable>
       </View>
@@ -296,11 +288,14 @@ export default function ChatScreen() {
           onLayout={() =>
             flatListRef.current?.scrollToEnd({ animated: false })
           }
-          contentContainerStyle={[
-            styles.messageList,
-            { paddingBottom: 12 },
-          ]}
-          ListFooterComponent={isTyping ? <TypingIndicator /> : null}
+          contentContainerStyle={styles.messageList}
+          ListFooterComponent={
+            isTyping ? (
+              <View style={styles.typingWrap}>
+                <TypingIndicator />
+              </View>
+            ) : null
+          }
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
@@ -316,32 +311,15 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
+  container: { flex: 1 },
+  flex: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingBottom: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  emptyHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  emptyHeaderInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
   },
   headerLeft: {
     flexDirection: "row",
@@ -350,70 +328,67 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerLogo: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: "600",
-    flex: 1,
-  },
-  emptyHeaderTitle: {
-    fontSize: 18,
     fontWeight: "700",
-  },
-  newChatBtn: {
-    padding: 6,
-  },
-  emptyState: {
     flex: 1,
+  },
+  iconBtn: { padding: 6 },
+  emptyContent: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    gap: 24,
+  },
+  emptyTop: {
     alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
+    gap: 10,
   },
   emptyIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 24,
+    width: 68,
+    height: 68,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 20,
+    marginBottom: 4,
   },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "700",
     textAlign: "center",
-    marginBottom: 8,
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     textAlign: "center",
-    lineHeight: 21,
-    marginBottom: 32,
+    lineHeight: 20,
   },
   suggestions: {
-    width: "100%",
     gap: 10,
   },
   suggestion: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
   },
   suggestionText: {
     fontSize: 14,
     flex: 1,
+    lineHeight: 20,
   },
   messageList: {
-    paddingTop: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
-  inputContainer: {
-    width: "100%",
+  typingWrap: {
+    paddingHorizontal: 16,
   },
 });

@@ -465,7 +465,7 @@ export default function SkillsScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showCreate, setShowCreate] = useState(false);
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Math.max(insets.top, 8);
 
   const filteredSkills = skills.filter((s) => {
     const matchesSearch =
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  list: { paddingHorizontal: 12, gap: 10, paddingBottom: 120 },
+  list: { paddingHorizontal: 12, gap: 10, paddingBottom: 24 },
   skillCard: {
     borderRadius: 14,
     borderWidth: 1,

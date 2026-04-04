@@ -150,7 +150,7 @@ export default function HistoryScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Math.max(insets.top, 8);
 
   const filtered = conversations.filter(
     (c) =>
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: 4,
   },
-  list: { paddingHorizontal: 12, gap: 8, paddingBottom: 120 },
+  list: { paddingHorizontal: 12, gap: 8, paddingBottom: 24 },
   card: {
     flexDirection: "row",
     alignItems: "center",

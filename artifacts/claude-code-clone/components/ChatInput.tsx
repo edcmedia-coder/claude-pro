@@ -57,8 +57,7 @@ export function ChatInput({
     transform: [{ scale: scale.value }],
   }));
 
-  const bottomPad =
-    Platform.OS === "web" ? 34 : insets.bottom;
+  const bottomPad = Math.max(insets.bottom, 0);
 
   return (
     <View

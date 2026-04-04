@@ -398,7 +398,7 @@ export default function AgentsScreen() {
   const { agents, skills, addAgent, deleteAgent, createConversation } = useApp();
   const [showCreate, setShowCreate] = useState(false);
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Math.max(insets.top, 8);
 
   const handleChat = (agent: Agent) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  list: { paddingHorizontal: 12, gap: 12, paddingTop: 12, paddingBottom: 120 },
+  list: { paddingHorizontal: 12, gap: 12, paddingTop: 12, paddingBottom: 24 },
   agentCard: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   agentHeader: {
     flexDirection: "row",

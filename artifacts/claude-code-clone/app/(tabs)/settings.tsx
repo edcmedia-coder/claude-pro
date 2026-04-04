@@ -107,8 +107,8 @@ export default function SettingsScreen() {
   const [testingKey, setTestingKey] = useState(false);
   const [keyValid, setKeyValid] = useState<boolean | null>(null);
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+  const topPad = Math.max(insets.top, 8);
+  const bottomPad = Math.max(insets.bottom, 0);
 
   const handleSaveApiKey = async () => {
     await updateSettings({ geminiApiKey: apiKeyInput.trim() });
@@ -177,7 +177,7 @@ export default function SettingsScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: bottomPad + 100 },
+          { paddingBottom: bottomPad + 24 },
         ]}
         showsVerticalScrollIndicator={false}
       >
