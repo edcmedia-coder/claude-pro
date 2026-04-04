@@ -15,10 +15,7 @@ import * as Haptics from "expo-haptics";
 
 import { useApp, Message } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-import {
-  sendMessageToGemini,
-  convertMessagesToGemini,
-} from "@/services/gemini";
+import { sendMessageToGemini } from "@/services/gemini";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
 import { TypingIndicator } from "@/components/TypingIndicator";
@@ -87,7 +84,6 @@ export default function ChatScreen() {
           content: m.content,
         }));
 
-        const geminiMessages = convertMessagesToGemini(historyMessages);
         const systemPrompt = getSystemPrompt();
 
         let fullText = "";
@@ -96,7 +92,7 @@ export default function ChatScreen() {
         await sendMessageToGemini({
           apiKey: settings.geminiApiKey,
           model: activeConversation?.model || settings.defaultModel,
-          messages: geminiMessages,
+          messages: historyMessages,
           systemPrompt,
           onStream: (chunk) => {
             if (abortRef.current) return;
