@@ -45,3 +45,23 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
   - Cinematic dark theme (amber/orange accent, dark backgrounds)
 - **Storage**: AsyncStorage for all persistence
 - **Models**: gemini-2.0-flash, gemini-2.0-flash-lite, gemini-1.5-pro, gemini-1.5-flash
+
+### Claude Code Web (Vite + React Web App)
+- **Path**: `artifacts/claude-code-web/`
+- **Dev command**: `pnpm --filter @workspace/claude-code-web run dev`
+- **Description**: A full-featured Claude Code clone as a proper web application with terminal-inspired dark UI
+- **AI**: Google Gemini API (built-in models work without an API key; optional key for extra models)
+- **Features**:
+  - Chat interface with real-time token streaming
+  - Sidebar with conversation history (search, time-grouped, delete)
+  - Skills system (My Skills, Skill Store, create custom skills, toggle on/off)
+  - Agents system (3 built-in agents, create custom agents with system prompts, icon, color, model)
+  - Settings modal (API key management, model selection, streaming toggle, usage stats)
+  - Markdown rendering (headings, bold, italic, inline code, lists, fenced code blocks)
+  - Code blocks with language label and one-click copy
+  - Animated typing indicator and streaming cursor
+  - Terminal-inspired dark theme (amber accent, #0d0d0d background)
+  - Model selector in header (Gemini 2.5 Flash/Pro, Gemini 3 Flash)
+  - Welcome screen with 6 starter prompt suggestions
+- **Storage**: localStorage for all persistence
+- **Stack**: Vite, React 19, TypeScript, Tailwind CSS v4, lucide-react, framer-motion
